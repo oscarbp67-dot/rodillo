@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rodillo MTB</title>
+<title>MTB Balcero</title>
+<meta name="application-name" content="MTB Balcero">
+<meta name="apple-mobile-web-app-title" content="MTB Balcero">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -38,7 +40,8 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .days button.hoy{box-shadow:inset 0 -4px 0 var(--sub)}
 </style>
 <header class="band">
-  <h1 id="ttl">Rodillo MTB</h1>
+  <p style="margin:0 0 2px;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;color:var(--acc)">🚵 MTB BALCERO</p>
+  <h1 id="ttl">MTB Balcero</h1>
   <p id="sub">Plan de 2 semanas · salida el domingo 20 de diciembre</p>
   <div class="days" id="days"></div>
   <p style="margin:12px 0 0;font:700 20px/1 'Barlow Condensed',sans-serif">⛰ Puertos de sus rutas</p>
@@ -335,8 +338,11 @@ function drawProf(){
  b.forEach((x,i)=>{const a=p[i],c=p[i+1];o+=`<line x1="${X(a.km)}" y1="${Y(a.h)}" x2="${X(c.km)}" y2="${Y(c.h)}" stroke="${T[x.t][1]}" stroke-width="${i<bi||done?6:4}" stroke-linecap="round" opacity="${i<bi||done?1:.75}"/>`});
  o+=`<path d="M${L},${Y(0)} L${top}" fill="none" stroke="#f3e6c8" stroke-width="1.2" stroke-dasharray="3 5"/>`;
  const cx=X(P0.mk),cy=Y(P0.mh);
- if(FOTO)o+=`<defs><clipPath id="cf"><circle cx="${cx+8}" cy="${cy-52}" r="20"/></clipPath></defs><circle cx="${cx+8}" cy="${cy-52}" r="22" fill="#fff" stroke="#ffd23f" stroke-width="3"/><image href="${FOTO}" x="${cx-12}" y="${cy-72}" width="40" height="40" clip-path="url(#cf)" preserveAspectRatio="xMidYMid slice"/>`;
- o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-26}" stroke="#0d130f" stroke-width="2"/><rect x="${cx}" y="${cy-26}" width="16" height="10" fill="#ffd23f"/><circle cx="${cx}" cy="${cy}" r="7" fill="#ffd23f" stroke="#0d130f" stroke-width="2"/>`;
+ {const i2=Math.min(p.length-1,bi+1),ang=Math.atan2(Y(p[i2].h)-Y(p[bi].h),(X(p[i2].km)-X(p[bi].km))||1)*180/Math.PI,sp=run?`<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".8s" repeatCount="indefinite"/>`:'';
+ const wh=x=>`<g transform="translate(${x},-7)"><circle r="7" fill="none" stroke="#111" stroke-width="2.4"/><g stroke="#888" stroke-width=".8"><line x1="-7" x2="7"/><line y1="-7" y2="7"/>${sp}</g></g>`;
+ const head=FOTO?`<clipPath id="cf" clipPathUnits="userSpaceOnUse"><circle cx="7" cy="-37.5" r="8.5"/></clipPath><circle cx="7" cy="-37.5" r="9.8" fill="#fff" stroke="#ffd23f" stroke-width="1.6"/><image href="${FOTO}" x="-1.5" y="-46" width="17" height="17" clip-path="url(#cf)" preserveAspectRatio="xMidYMid slice"/>`:`<circle cx="7" cy="-38" r="7" fill="#f1c9a5"/><path d="M-1,-39a8,8 0 0 1 16,0z" fill="#d23a2e"/>`;
+ o+=`<g transform="translate(${cx},${cy}) rotate(${ang.toFixed(1)}) scale(1.45)">${wh(-12)}${wh(12)}<g stroke="#d23a2e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-12,-7L0,-7L-3,-19L9,-19L12,-7M0,-7L9,-19"/></g><line x1="-6" y1="-20" x2="0" y2="-20" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><line x1="9" y1="-19" x2="11" y2="-24" stroke="#111" stroke-width="2"/><line x1="8" y1="-24" x2="13" y2="-24" stroke="#111" stroke-width="2" stroke-linecap="round"/><g transform="translate(0,-7)"><g>${sp}<line x1="0" y1="-4" x2="0" y2="4" stroke="#333" stroke-width="1.6"/></g></g><g stroke="#1f3b73" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-3,-22L4,-14L0,-4"/><path d="M-3,-22L2,-15L1,-9" opacity=".7"/></g><path d="M-3,-22L5,-33" stroke="#ffd23f" stroke-width="5.5" stroke-linecap="round"/><path d="M5,-32L11,-24" stroke="#f1c9a5" stroke-width="2.2" stroke-linecap="round"/>${head}</g>`;}
+ o+=`<circle cx="${cx}" cy="${cy}" r="2.5" fill="#ffd23f"/>`;
  o+=`<rect x="0" y="${H-20}" width="${W}" height="20" fill="#0d130f" opacity=".55"/><text x="${L}" y="${H-6}" font-size="13" fill="#fff">0 km</text><text x="${W/2}" y="${H-6}" font-size="13" text-anchor="middle" fill="#fff">+${Math.round(HM)} m de desnivel</text><text x="${W-Rr}" y="${H-6}" font-size="13" text-anchor="end" fill="#fff">${KM.toFixed(1)} km</text>`;
  sv.innerHTML=o;
  const gm=Math.max(...b.map(y=>GR[y.r]??0));
