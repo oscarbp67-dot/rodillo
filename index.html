@@ -41,6 +41,9 @@ header p{margin:0;color:var(--mut);font-size:14px}
   <h1 id="ttl">Rodillo MTB</h1>
   <p id="sub">Plan de 2 semanas · salida el domingo 20 de diciembre</p>
   <div class="days" id="days"></div>
+  <p style="margin:12px 0 0;font:700 20px/1 'Barlow Condensed',sans-serif">⛰ Puertos de sus rutas</p>
+  <div class="opts" id="durs" style="margin-top:8px"><button data-d="20">Corta<br>20 min</button><button data-d="45">Media<br>45 min</button><button data-d="75">Larga<br>1:15 h</button><button data-d="90">Muy larga<br>1:30 h</button></div>
+  <div class="days" id="pts"></div>
 </header>
 
 <style>
@@ -97,6 +100,8 @@ header p{margin:0;color:var(--mut);font-size:14px}
     <button id="bCad">📡 Conectar cadencia</button>
     <button id="bSpd">🛞 Conectar velocidad</button>
     <button id="bHr">❤ Conectar FC</button>
+    <button id="bFoto">📷 Foto en la bandera</button>
+    <input type="file" id="fFoto" accept="image/*" hidden>
   </div>
   <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:8px">Rueda:
     <select id="wSel" style="min-height:40px;border-radius:10px;padding:4px 8px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)"><option value="2.07">26″ MTB</option><option value="2.15">27,5″ MTB</option><option value="2.29">29″ MTB</option><option value="2.10">700c ruta</option></select></label>
@@ -188,12 +193,40 @@ const P=[
  {d:'2026-12-17',n:'Muy suave (opcional)',b:[B(300,1,'85','cal'),B(1200,2,'85','base'),...C]},
  {d:'2026-12-18',n:'Subida 2 × 8 min',b:[...W,B(480,4,'70','sub'),B(240,2,'85','rec'),B(480,4,'70','sub'),B(600,2,'85','base'),...C]},
  {d:'2026-12-19',n:'Activación',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),...rep(3,B(60,4,'75–80','sub'),B(120,2,'85','rec')),B(600,2,'85','base'),...C]},
- {d:'2026-12-20',n:'Salida MTB',b:[],ride:true}
+ {d:'2026-12-20',n:'Salida MTB',b:[],ride:true},
+ {d:today,pu:true,dur:20,n:'Puerto Tablazo',info:'Tablazo km 28–48 · 19,7 km · +850 m · media 4,3 % · máx ~12 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(110,'2','85','base'),B(310,'4','70–80','sub'),B(70,'3','80–90','base'),B(60,'2','85','base'),B(100,'5','65–75','sub'),B(70,'4','70–80','sub'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Puerto Tablazo',info:'Tablazo km 28–48 · 19,7 km · +850 m · media 4,3 % · máx ~12 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(290,'2','85','base'),B(850,'4','70–80','sub'),B(180,'3','80–90','base'),B(150,'2','85','base'),B(260,'5','65–75','sub'),B(190,'4','70–80','sub'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Puerto Tablazo',info:'Tablazo km 28–48 · 19,7 km · +850 m · media 4,3 % · máx ~12 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(530,'2','85','base'),B(1580,'4','70–80','sub'),B(330,'3','80–90','base'),B(270,'2','85','base'),B(480,'5','65–75','sub'),B(350,'4','70–80','sub'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Puerto Tablazo',info:'Tablazo km 28–48 · 19,7 km · +850 m · media 4,3 % · máx ~12 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(650,'2','85','base'),B(1920,'4','70–80','sub'),B(410,'3','80–90','base'),B(330,'2','85','base'),B(580,'5','65–75','sub'),B(430,'4','70–80','sub'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Puerto Mondoñedo',info:'Mondoñedo, regreso km 45–62 · 17,7 km · +700 m · media 4 % · máx ~9,5 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(230,'5','65–75','sub'),B(80,'4','70–80','sub'),B(110,'5','65–75','sub'),B(90,'4','70–80','sub'),B(50,'1','85','rec'),B(160,'2','85','base'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Puerto Mondoñedo',info:'Mondoñedo, regreso km 45–62 · 17,7 km · +700 m · media 4 % · máx ~9,5 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(590,'5','65–75','sub'),B(210,'4','70–80','sub'),B(290,'5','65–75','sub'),B(240,'4','70–80','sub'),B(150,'1','85','rec'),B(440,'2','85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Puerto Mondoñedo',info:'Mondoñedo, regreso km 45–62 · 17,7 km · +700 m · media 4 % · máx ~9,5 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(1100,'5','65–75','sub'),B(380,'4','70–80','sub'),B(540,'5','65–75','sub'),B(440,'4','70–80','sub'),B(270,'1','85','rec'),B(810,'2','85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Puerto Mondoñedo',info:'Mondoñedo, regreso km 45–62 · 17,7 km · +700 m · media 4 % · máx ~9,5 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(1350,'5','65–75','sub'),B(460,'4','70–80','sub'),B(660,'5','65–75','sub'),B(540,'4','70–80','sub'),B(330,'1','85','rec'),B(980,'2','85','base'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Alto El Vino',info:'Alto El Vino km 34–40 · 5,6 km · +310 m · media 5,4 % · máx ~9 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Alto El Vino',info:'Alto El Vino km 34–40 · 5,6 km · +310 m · media 5,4 % · máx ~9 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(180,2,'85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Alto El Vino',info:'Alto El Vino km 34–40 · 5,6 km · +310 m · media 5,4 % · máx ~9 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(780,2,'85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Alto El Vino',info:'Alto El Vino km 34–40 · 5,6 km · +310 m · media 5,4 % · máx ~9 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(300,2,'85','rec'),B(120,'4','70–80','sub'),B(430,'5','65–75','sub'),B(120,'4','70–80','sub'),B(50,'1','85','rec'),B(540,2,'85','base'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Rampa de Chorros',info:'Chorros km 33–39 · rampa final ~1,5 km al 7 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Rampa de Chorros',info:'Chorros km 33–39 · rampa final ~1,5 km al 7 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(180,2,'85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Rampa de Chorros',info:'Chorros km 33–39 · rampa final ~1,5 km al 7 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(780,2,'85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Rampa de Chorros',info:'Chorros km 33–39 · rampa final ~1,5 km al 7 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(300,2,'85','rec'),B(140,'4','70–80','sub'),B(100,'2','85','base'),B(190,'1','85','rec'),B(110,'2','85','base'),B(180,'5','65–75','sub'),B(540,2,'85','base'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Muro km 46 (ruta 104)',info:'Ruta 104 km, km 46–50 · 4,1 km · +375 m · media 9 % · máx ~15 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(300,2,'85','base'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Muro km 46 (ruta 104)',info:'Ruta 104 km, km 46–50 · 4,1 km · +375 m · media 9 % · máx ~15 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(180,2,'85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Muro km 46 (ruta 104)',info:'Ruta 104 km, km 46–50 · 4,1 km · +375 m · media 9 % · máx ~15 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(1140,2,'85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Muro km 46 (ruta 104)',info:'Ruta 104 km, km 46–50 · 4,1 km · +375 m · media 9 % · máx ~15 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(240,2,'85','rec'),B(70,'4','70–80','sub'),B(80,'5','65–75','sub'),B(240,'6','55–65','tor'),B(30,'1','85','rec'),B(1920,2,'85','base'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Muro de Canicas',info:'La Capilla → Alto de Canicas · 3 km · +340 m · ~11 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(300,2,'85','base'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Muro de Canicas',info:'La Capilla → Alto de Canicas · 3 km · +340 m · ~11 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(180,2,'85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Muro de Canicas',info:'La Capilla → Alto de Canicas · 3 km · +340 m · ~11 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(1140,2,'85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Muro de Canicas',info:'La Capilla → Alto de Canicas · 3 km · +340 m · ~11 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(240,2,'85','rec'),B(100,'4','70–80','sub'),B(190,'6','55–65','tor'),B(100,'4','70–80','sub'),B(30,'3','80–90','base'),B(1920,2,'85','base'),B(480,1,'85','enf')]},
+ {d:today,pu:true,dur:20,n:'Rampa La Capilla',info:'Subida a La Capilla · 1,9 km · +190 m · ~10 %',b:[B(120,1,'85','cal'),B(180,2,'85–90','cal'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(300,2,'85','base'),B(180,1,'85','enf')]},
+ {d:today,pu:true,dur:45,n:'Rampa La Capilla',info:'Subida a La Capilla · 1,9 km · +190 m · ~10 %',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(180,2,'85','base'),B(300,1,'85','enf')]},
+ {d:today,pu:true,dur:75,n:'Rampa La Capilla',info:'Subida a La Capilla · 1,9 km · +190 m · ~10 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(1140,2,'85','base'),B(360,1,'85','enf')]},
+ {d:today,pu:true,dur:90,n:'Rampa La Capilla',info:'Subida a La Capilla · 1,9 km · +190 m · ~10 %',b:[B(240,1,'85','cal'),B(360,2,'85–90','cal'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(240,2,'85','rec'),B(300,'5','65–75','sub'),B(120,'2','85','base'),B(1920,2,'85','base'),B(480,1,'85','enf')]}
 ];
 const $=id=>document.getElementById(id);
 const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-let si=P.findIndex(p=>p.d===today&&!p.test);if(si<0)si=0;
+let si=P.findIndex(p=>p.d===today&&!p.test&&!p.pu);if(si<0)si=0;
 const SN={cad:0,hr:0,spd:0,cadDev:null,hrDev:null,spdDev:null,lc:null,lcTs:0,hrTs:0,lw:null,lwTs:0},ST={hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,lastWarn:0,dist:0,vS:0,vN:0};
 let CIRC=2.15;try{const w=localStorage.getItem('mtbRueda');if(w)CIRC=+w}catch(e){}
 const cadOn=()=>!!SN.cadDev||!!(SN.spdDev&&SN.lcTs),hrOn=()=>!!SN.hrDev,spdOn=()=>!!SN.spdDev||!!(SN.cadDev&&SN.lwTs);
@@ -234,6 +267,7 @@ function sensTick(x){
  if(ST.low>=10){ST.lastWarn=now;ST.low=0;speak(SN.cad===0?'No detecto cadencia':`Suba la cadencia. Objetivo ${rTxt(x.c)}`)}
  else if(ST.high>=10){ST.lastWarn=now;ST.high=0;speak(`Baje la cadencia. Objetivo ${rTxt(x.c)}`)}
 }
+let curDur=45;let FOTO='';try{FOTO=localStorage.getItem('mtbFoto')||''}catch(e){}
 let lastKm=0,bi=0,rem=0,endAt=0,run=false,voz=true,timer=null,lock=null,said={},done=false;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
 const dTxt=s=>s>=60?(s%60?`${Math.floor(s/60)} minutos y ${s%60} segundos`:`${s/60} minuto${s===60?'':'s'}`):`${s} segundos`;
@@ -242,13 +276,16 @@ const ses=()=>P[si];
 const tot=()=>ses().b.reduce((a,x)=>a+x.s,0);
 
 function days(){
- $('days').innerHTML=P.map((p,i)=>{const d=pd(p.d);return `<button class="${i===si?'on':''} ${p.d===today?'hoy':''}" data-i="${i}">${p.test?'<small>Prueba</small><b>▶</b><small>2 min</small>':`<small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${p.ride?'Salida':p.b.length?Math.round(p.b.reduce((a,x)=>a+x.s,0)/60)+' min':'Desc.'}</small>`}</button>`}).join('');
- const on=$('days').querySelector('.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});
+ document.querySelectorAll('#durs button').forEach(x=>{const on=+x.dataset.d===curDur;x.style.background=on?'var(--acc)':'';x.style.color=on?'var(--accInk)':''});
+ $('pts').innerHTML=P.map((p,i)=>p.pu&&p.dur===curDur?`<button class="pu ${i===si?'on':''}" data-i="${i}"><small>Puerto</small><b style="font-size:17px;white-space:nowrap">${p.n}</b><small>${(p.info.match(/\+\d+ m/)||[''])[0]}</small></button>`:'').join('');
+ $('days').innerHTML=P.map((p,i)=>{if(p.pu)return '';const d=pd(p.d);return `<button class="${i===si?'on':''} ${p.d===today?'hoy':''}" data-i="${i}">${p.test?'<small>Prueba</small><b>▶</b><small>2 min</small>':`<small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${p.ride?'Salida':p.b.length?Math.round(p.b.reduce((a,x)=>a+x.s,0)/60)+' min':'Desc.'}</small>`}</button>`}).join('');
+ const on=document.querySelector('.days .on');on&&on.scrollIntoView({block:'nearest',inline:'center'});
 }
 function bloqueNo(i){const b=ses().b;let w=0,n=0;b.forEach((x,j)=>{if(x.t==='sub'||x.t==='tor'){n++;if(j<=i)w=n}});return [w,n]}
 function render(){
  const p=ses(),b=p.b,d=pd(p.d);
- $('ttl').textContent=p.test?p.n:`${DN[d.getDay()]} ${d.getDate()} dic · ${p.n}`;
+ $('sub').textContent=p.info||'Plan de 2 semanas · salida el domingo 20 de diciembre';
+ $('ttl').textContent=p.pu?`${p.n} · ${p.dur<60?p.dur+' min':Math.floor(p.dur/60)+':'+String(p.dur%60).padStart(2,'0')+' h'}`:p.test?p.n:`${DN[d.getDay()]} ${d.getDate()} dic · ${p.n}`;
  if(!b.length){
   $('headA').innerHTML='';$('mapa').style.display='none';
   $('head').innerHTML=`<div class="rest"><div class="num">${p.ride?'Salida MTB':'Descanso'}</div><p>${p.ride?'Sin rodillo hoy. Empiece suave, guarde energía para las subidas finales y cuide la tracción en suelto.':'Hoy no hay rodillo. Caminar o estirar está bien.'}</p></div>`;
@@ -298,6 +335,7 @@ function drawProf(){
  b.forEach((x,i)=>{const a=p[i],c=p[i+1];o+=`<line x1="${X(a.km)}" y1="${Y(a.h)}" x2="${X(c.km)}" y2="${Y(c.h)}" stroke="${T[x.t][1]}" stroke-width="${i<bi||done?6:4}" stroke-linecap="round" opacity="${i<bi||done?1:.75}"/>`});
  o+=`<path d="M${L},${Y(0)} L${top}" fill="none" stroke="#f3e6c8" stroke-width="1.2" stroke-dasharray="3 5"/>`;
  const cx=X(P0.mk),cy=Y(P0.mh);
+ if(FOTO)o+=`<defs><clipPath id="cf"><circle cx="${cx+8}" cy="${cy-52}" r="20"/></clipPath></defs><circle cx="${cx+8}" cy="${cy-52}" r="22" fill="#fff" stroke="#ffd23f" stroke-width="3"/><image href="${FOTO}" x="${cx-12}" y="${cy-72}" width="40" height="40" clip-path="url(#cf)" preserveAspectRatio="xMidYMid slice"/>`;
  o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-26}" stroke="#0d130f" stroke-width="2"/><rect x="${cx}" y="${cy-26}" width="16" height="10" fill="#ffd23f"/><circle cx="${cx}" cy="${cy}" r="7" fill="#ffd23f" stroke="#0d130f" stroke-width="2"/>`;
  o+=`<rect x="0" y="${H-20}" width="${W}" height="20" fill="#0d130f" opacity=".55"/><text x="${L}" y="${H-6}" font-size="13" fill="#fff">0 km</text><text x="${W/2}" y="${H-6}" font-size="13" text-anchor="middle" fill="#fff">+${Math.round(HM)} m de desnivel</text><text x="${W-Rr}" y="${H-6}" font-size="13" text-anchor="end" fill="#fff">${KM.toFixed(1)} km</text>`;
  sv.innerHTML=o;
@@ -339,7 +377,10 @@ const invTxt=()=>{$('bInv').textContent=inv?'⚙ Mando: D1 = piñón pequeño':'
 $('bInv').onclick=()=>{inv=!inv;try{localStorage.setItem('mtbInv',inv?'1':'0')}catch(e){}invTxt();render()};
 $('bCad').onclick=()=>conectar('cad');$('bSpd').onclick=()=>conectar('spd');
 $('wSel').value=CIRC.toFixed(2);$('wSel').onchange=e=>{CIRC=+e.target.value;try{localStorage.setItem('mtbRueda',e.target.value)}catch(x){}};$('bHr').onclick=()=>conectar('hr');
-$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(run&&!window.__ok){}load(+b.dataset.i)};
+$('bFoto').onclick=()=>$('fFoto').click();
+$('fFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);FOTO=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('mtbFoto',FOTO)}catch(x){}URL.revokeObjectURL(im.src);drawProf()};im.src=URL.createObjectURL(f)};
+$('durs').onclick=e=>{const b=e.target.closest('button');if(!b)return;curDur=+b.dataset.d;const p=ses();if(p.pu){const j=P.findIndex(q=>q.pu&&q.n===p.n&&q.dur===curDur);if(j>=0){load(j);return}}days()};
+$('days').onclick=$('pts').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(+b.dataset.i)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake()});
 
 const K='mtbRodilloLog';
