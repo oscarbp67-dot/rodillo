@@ -39,6 +39,32 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .days button.on small{color:inherit}
 .days button.hoy{box-shadow:inset 0 -4px 0 var(--sub)}
 </style>
+<style>
+.tabs{display:flex;gap:8px;padding-bottom:0}
+.tabs button{flex:1;font-size:17px}
+.tabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+body.planmode .band:not(.tabs):not(#vPlan){display:none}
+#vPlan{display:none}body.planmode #vPlan{display:block}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mh h2{margin:0;font:700 28px/1.05 "Barlow Condensed",sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dn{text-align:center;font-size:13px;color:var(--mut);font-weight:600}
+.cal .c{min-height:64px;border-radius:10px;padding:4px 3px;border:1px solid var(--line);background:var(--card);font-size:13px;line-height:1.15;text-align:center;display:grid;align-content:start;gap:2px;cursor:default;overflow-wrap:anywhere;hyphens:auto}
+.cal .c b{font:700 17px/1 "Barlow Condensed",sans-serif;text-align:left}
+.cal .c.go{cursor:pointer}
+.cal .c.hoy{outline:3px solid var(--acc);outline-offset:-1px}
+.cal .c.f{background:light-dark(#fde3cc,#4a2c12)}.cal .c.l{background:light-dark(#f6cfcf,#4a1c1c)}.cal .c.s{background:light-dark(#e1efd6,#1f3320)}.cal .c.r{opacity:.6}.cal .c.m{background:light-dark(#fff1b8,#4a4012)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:10px}.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--k)}
+.rg{margin:14px 0 0;padding-left:20px;font-size:15px}
+</style>
+<nav class="band tabs"><button id="tT" class="on">🚵 Entrenar</button><button id="tP">📅 Plan mensual</button></nav>
+<section class="band" id="vPlan">
+  <div class="mh"><button id="mPrev" aria-label="Mes anterior">◀</button><h2 id="mT"></h2><button id="mNext" aria-label="Mes siguiente">▶</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="leg"><span style="--k:#e8a15c">Fuerte</span><span style="--k:#e07a7a">Fondo largo</span><span style="--k:#8fbf6d">Suave</span><span style="--k:#e8cf4f">Salida MTB</span><span style="--k:#bbb">Descanso</span></div>
+  <p class="hint">Toque un día para abrir esa sesión. Los muros de Canicas y km 46 (R6) quedan para después de la prueba de esfuerzo.</p>
+  <ul class="rg"><li>Máximo 3 días fuertes por semana, nunca dos seguidos.</li><li>Si amanece con las piernas pesadas, cambie el puerto por una base suave.</li><li>La semana del 11 de enero es de descarga: todo en versión corta.</li></ul>
+</section>
 <header class="band">
   <p style="margin:0 0 2px;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;color:var(--acc)">🚵 MTB BALCERO</p>
   <h1 id="ttl">MTB Balcero</h1>
@@ -270,6 +296,31 @@ function sensTick(x){
  if(ST.low>=10){ST.lastWarn=now;ST.low=0;speak(SN.cad===0?'No detecto cadencia':`Suba la cadencia. Objetivo ${rTxt(x.c)}`)}
  else if(ST.high>=10){ST.lastWarn=now;ST.high=0;speak(`Baje la cadencia. Objetivo ${rTxt(x.c)}`)}
 }
+
+const CAL={};
+(()=>{const S=(d,v)=>CAL[d]=v;
+ const fx=[['2026-12-07',['plan','2026-12-07']],['2026-12-08',['pu','Rampa de Chorros',45]],['2026-12-09',['plan','2026-12-09']],['2026-12-10',['pu','Alto El Vino',45]],['2026-12-11',['plan','2026-12-11']],['2026-12-12',['pu','Puerto Tablazo',75]],['2026-12-13',['rest']],['2026-12-14',['pu','Puerto Mondoñedo',45]],['2026-12-15',['plan','2026-12-15']],['2026-12-16',['pu','Rampa La Capilla',45]],['2026-12-17',['plan','2026-12-17']],['2026-12-18',['pu','Alto El Vino',20]],['2026-12-19',['plan','2026-12-19']],['2026-12-20',['ride']]];
+ fx.forEach(([d,v])=>S(d,v));
+ const muros=['Rampa La Capilla','Muro de Canicas','Muro km 46 (ruta 104)'],med=['Alto El Vino','Rampa de Chorros'],lar=['Puerto Tablazo','Puerto Mondoñedo'],sd=[75,75,90,45,90,90];
+ const iso=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+ for(let w=0;w<6;w++){const light=w===3;for(let k=0;k<7;k++){const t=new Date(2026,11,21+w*7+k),d=iso(t);let v;
+  if(k===0)v=['rest'];else if(k===1)v=['pu',med[w%2],light?20:45];else if(k===2)v=['plan','2026-12-07',light];else if(k===3)v=['pu',muros[w%3],light?20:45];else if(k===4)v=['plan','2026-12-09',light];else if(k===5)v=['pu',lar[w%2],sd[w]];else v=['ride'];
+  S(d,v)}}})();
+const SH={'Rampa de Chorros':'Chorros','Alto El Vino':'El Vino','Puerto Tablazo':'Tablazo','Puerto Mondoñedo':'Mondo&shy;ñedo','Rampa La Capilla':'Capilla','Muro de Canicas':'Canicas','Muro km 46 (ruta 104)':'Km 46'};
+const durT=m=>m<60?m+"'":Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+function calIdx(v){if(v[0]==='pu')return P.findIndex(q=>q.pu&&q.n===v[1]&&q.dur===v[2]);if(v[0]==='plan')return P.findIndex(q=>q.d===v[1]&&!q.pu&&!q.test);return -1}
+function calCell(v){if(!v)return['',''];if(v[0]==='rest')return['r','Desc.'];if(v[0]==='ride')return['m','🚵 Salida'];
+ if(v[0]==='pu'){const cls=v[2]>=75?'l':v[2]<=20?'s':'f';return[cls,`${SH[v[1]]||v[1]}<br>${durT(v[2])}`]}
+ const p=P[calIdx(v)];const n=p?p.n:'';return['s',/Suave|suave/.test(n)?'Suave':/Base/.test(n)?'Base':/Activ/.test(n)?'Activar':n.split(' ')[0]]}
+let calM=new Date(now.getFullYear(),now.getMonth(),1),calLbl='';
+const MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function drawCal(){const y=calM.getFullYear(),m=calM.getMonth();$('mT').textContent=MN[m][0].toUpperCase()+MN[m].slice(1)+' '+y;
+ let h=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div class="dn">${x}</div>`).join('');
+ const off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();h+='<div></div>'.repeat(off);
+ for(let d=1;d<=nd;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,v=CAL[ds],[c,t]=calCell(v),go=v&&calIdx(v)>=0;
+  h+=`<div class="c ${c} ${go?'go':''} ${ds===today?'hoy':''}" data-d="${ds}"><b>${d}</b>${t}</div>`}
+ $('cal').innerHTML=h}
+function tab(pl){document.body.classList.toggle('planmode',pl);$('tP').classList.toggle('on',pl);$('tT').classList.toggle('on',!pl);if(pl)drawCal();window.scrollTo(0,0)}
 let curDur=45;let FOTO='';try{FOTO=localStorage.getItem('mtbFoto')||''}catch(e){}
 let lastKm=0,bi=0,rem=0,endAt=0,run=false,voz=true,timer=null,lock=null,said={},done=false;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
@@ -288,7 +339,7 @@ function bloqueNo(i){const b=ses().b;let w=0,n=0;b.forEach((x,j)=>{if(x.t==='sub
 function render(){
  const p=ses(),b=p.b,d=pd(p.d);
  $('sub').textContent=p.info||'Plan de 2 semanas · salida el domingo 20 de diciembre';
- $('ttl').textContent=p.pu?`${p.n} · ${p.dur<60?p.dur+' min':Math.floor(p.dur/60)+':'+String(p.dur%60).padStart(2,'0')+' h'}`:p.test?p.n:`${DN[d.getDay()]} ${d.getDate()} dic · ${p.n}`;
+ $('ttl').textContent=calLbl?`${calLbl} · ${p.n}${p.pu?' · '+durT(p.dur):''}`:p.pu?`${p.n} · ${p.dur<60?p.dur+' min':Math.floor(p.dur/60)+':'+String(p.dur%60).padStart(2,'0')+' h'}`:p.test?p.n:`${DN[d.getDay()]} ${d.getDate()} dic · ${p.n}`;
  if(!b.length){
   $('headA').innerHTML='';$('mapa').style.display='none';
   $('head').innerHTML=`<div class="rest"><div class="num">${p.ride?'Salida MTB':'Descanso'}</div><p>${p.ride?'Sin rodillo hoy. Empiece suave, guarde energía para las subidas finales y cuide la tracción en suelto.':'Hoy no hay rodillo. Caminar o estirar está bien.'}</p></div>`;
@@ -355,7 +406,7 @@ function beep(f=880,d=.15){try{ac=ac||new (window.AudioContext||window.webkitAud
 function vc(a,b2){const o=[];if(a.p!==b2.p)o.push(`plato ${b2.p}`);if(a.g!==b2.g)o.push(`piñón ${D(b2)}`);return o.join(' y ')}
 function gTxt(){const b=ses().b,x=b[bi],p=b[bi-1];if(!p)return `Plato ${x.p}, piñón ${D(x)}.`;if(same(p,x))return `Mantenga plato ${x.p} y piñón ${D(x)}.`;return `Cambie a ${vc(p,x)}, ${rat(x)>rat(p)?'más duro':'más suave'}.`}
 function announce(){const x=ses().b[bi];const[w,n]=bloqueNo(bi);const isW=x.t==='sub'||x.t==='tor';speak(`${gTxt()} ${T[x.t][0]}${isW?`, ${w} de ${n}`:''}. Resistencia ${rTxt(x.r)}. ${rTxt(x.c)} r p m. ${dTxt(x.s)}.`)}
-function load(i){si=i;Object.assign(ST,{hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,dist:0,vS:0,vN:0});lastKm=0;bi=0;done=false;stop();rem=ses().b[0]?.s||0;said={};days();render()}
+function load(i,lbl){si=i;calLbl=lbl||'';Object.assign(ST,{hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,dist:0,vS:0,vN:0});lastKm=0;bi=0;done=false;stop();rem=ses().b[0]?.s||0;said={};days();render()}
 function goTo(j,talk=true){const b=ses().b;if(j<0)j=0;if(j>=b.length){finish();return}bi=j;rem=b[j].s;said={};if(run)endAt=Date.now()+rem*1000;if(talk&&run){beep(1320,.25);announce()}render()}
 function finish(){stop();done=true;if(ST.hrN){$('fMed').value=Math.round(ST.hrS/ST.hrN);$('fMax').value=ST.hrM}if(ST.cN)$('fCad').value=Math.round(ST.cS/ST.cN);if(ST.dist>0)$('fNota').value=`Distancia ${(ST.dist/1000).toFixed(2)} km · vel. media ${ST.vN?(ST.vS/ST.vN).toFixed(1):'–'} km/h`;bi=ses().b.length-1;rem=0;beep(660,.4);speak('Sesión terminada. Buen trabajo. Anote su frecuencia cardíaca y el esfuerzo.');render()}
 async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -385,6 +436,9 @@ $('bCad').onclick=()=>conectar('cad');$('bSpd').onclick=()=>conectar('spd');
 $('wSel').value=CIRC.toFixed(2);$('wSel').onchange=e=>{CIRC=+e.target.value;try{localStorage.setItem('mtbRueda',e.target.value)}catch(x){}};$('bHr').onclick=()=>conectar('hr');
 $('bFoto').onclick=()=>$('fFoto').click();
 $('fFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);FOTO=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('mtbFoto',FOTO)}catch(x){}URL.revokeObjectURL(im.src);drawProf()};im.src=URL.createObjectURL(f)};
+$('tT').onclick=()=>tab(false);$('tP').onclick=()=>tab(true);
+$('mPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);drawCal()};$('mNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);drawCal()};
+$('cal').onclick=e=>{const c=e.target.closest('.c.go');if(!c)return;const v=CAL[c.dataset.d],i=calIdx(v),t=pd(c.dataset.d);if(v[0]==='pu')curDur=v[2];load(i,`${DN[t.getDay()]} ${t.getDate()} ${MN[t.getMonth()].slice(0,3)}`);tab(false)};
 $('durs').onclick=e=>{const b=e.target.closest('button');if(!b)return;curDur=+b.dataset.d;const p=ses();if(p.pu){const j=P.findIndex(q=>q.pu&&q.n===p.n&&q.dur===curDur);if(j>=0){load(j);return}}days()};
 $('days').onclick=$('pts').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(+b.dataset.i)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake()});
