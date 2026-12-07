@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodillo MTB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap">
+<style>
+/* VOICE: directo, de pista; se lee a 1 m del manubrio sudando.
+   IDEA: ciclocomputador de manubrio — pantalla grande, un dato por zona.
+   PICTURE: el cronómetro del bloque y la resistencia, gigantes, con la barra segmentada de la sesión.
+   COLOUR+TYPE: tierra de monte oscura, musgo de apoyo, amarillo-lima de alta visibilidad; Barlow Condensed para cifras.
+   LAYOUT: selector de día arriba, pantalla del ciclocomputador, botones grandes, lista de bloques, registro. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121a15);--ink:light-dark(#141a16,#eef1ea);--mut:light-dark(#5b6660,#9aa79f);--card:light-dark(#ffffff,#1b2620);--line:light-dark(#d9ddd6,#2b3a31);--acc:light-dark(#2f6b1f,#d4f53c);--accInk:light-dark(#fff,#121a15);--cal:#3f9c8f;--base:#5d8f3f;--sub:#e07a1f;--tor:#d23a2e;--acel:#c9b500;--rec:#4b7fb8;--enf:#7d8a84}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:16px max(4vw,14px);max-width:760px;margin:0 auto}
+.num{font-family:"Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;padding:0 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px}
+header p{margin:0;color:var(--mut);font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scroll-snap-type:x proximity}
+.days button{flex:none;min-width:66px;padding:6px 10px;display:grid;justify-items:center;gap:2px;scroll-snap-align:start}
+.days button small{font-size:13px;color:var(--mut);font-weight:400}
+.days button b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.days button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.days button.on small{color:inherit}
+.days button.hoy{box-shadow:inset 0 -4px 0 var(--sub)}
+</style>
+<header class="band">
+  <h1 id="ttl">Rodillo MTB</h1>
+  <p id="sub">Plan de 2 semanas · salida el domingo 20 de diciembre</p>
+  <div class="days" id="days"></div>
+</header>
+
+<style>
+.head{background:#0d130f;color:#eef1ea;border-radius:22px;padding:18px;border:4px solid #26332b;box-shadow:0 8px 24px #0004}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;color:#fff}
+.mapa{position:relative;height:clamp(150px,44vw,230px);border-radius:14px;overflow:hidden;margin:4px 0 2px}
+.mapa>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.clock{font-size:clamp(72px,22vw,130px);font-weight:700;text-align:center;margin:8px 0 4px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.gear .cell{background:#14303d}
+.gear small{color:#a9d9ef}
+.gear .cell.hl{outline:3px solid #ffd23f;animation:fl 1s infinite}
+.chg{margin-top:8px;padding:12px;border-radius:12px;background:#7fd3ff;color:#0d130f;font:700 24px/1.1 'Barlow Condensed',sans-serif;text-align:center;animation:fl 1s infinite}
+.chg.pre{background:#ffd23f}
+.ok2{color:#7ddc5a}.lo{color:#ffd23f}.hi{color:#ff7a5c}
+.sen .cell{background:#2a1820}.sen small{color:#f3b5c4}
+@keyframes fl{50%{opacity:.55}}
+.cell{background:#18211b;border-radius:14px;padding:10px 12px}
+.cell small{display:block;color:#9aa79f;font-size:13px}
+.cell .num{font-size:clamp(40px,11vw,60px);font-weight:700;white-space:nowrap}
+.cell em{display:block;font-style:normal;color:#9aa79f;font-size:13px;margin-top:4px}
+#dV{color:#7fd3ff}
+#rV{color:#d4f53c}
+.next{margin-top:10px;background:#18211b;border-radius:14px;padding:10px 12px;font-size:15px;color:#c9d3cc}
+.next b{color:#fff}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px;background:#26332b;position:relative}
+.bar i{display:block;height:100%;border-right:1px solid #0d130f;opacity:.45}
+.bar i.done{opacity:1}
+.bar em{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
+.tot{display:flex;justify-content:space-between;color:#9aa79f;font-size:14px;margin-top:6px}
+.ctl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;margin-top:14px}
+.ctl .go{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-size:20px;min-height:60px}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.opts button{flex:1;min-height:44px;font-size:15px}
+.opts button.off{opacity:.55}
+.rest{text-align:center;padding:30px 10px}
+.rest .num{font-size:56px;font-weight:700;color:#d4f53c}
+.hint{color:var(--mut);font-size:14px;margin:10px 2px 0}
+</style>
+<section class="band">
+  <div class="head"><div id="headA"></div><div class="mapa" id="mapa"><svg id="prof" aria-label="Mapa de la ruta simulada"></svg></div><div id="head"></div></div>
+  <div class="ctl" id="ctl">
+    <button id="bPrev" aria-label="Bloque anterior">◀ Atrás</button>
+    <button id="bGo" class="go">▶ Iniciar</button>
+    <button id="bNext" aria-label="Bloque siguiente">Saltar ▶</button>
+  </div>
+  <div class="opts">
+    <button id="bVoz">🔊 Voz: sí</button>
+    <button id="bReset">↺ Reiniciar</button>
+    <button id="bInv"></button>
+  </div>
+  <div class="opts">
+    <button id="bCad">📡 Conectar cadencia</button>
+    <button id="bHr">❤ Conectar FC</button>
+  </div>
+  <p class="hint" id="sst" style="margin-top:6px"></p>
+  <p class="hint">I = plato (mando izquierdo): I2 = 34T, I3 = 42T. D = piñón (mando derecho). En subidas y torque se usa el plato grande I3 con piñón medio: es el mismo esfuerzo que I2 con piñón pequeño, pero la cadena trabaja más recta. Si no sostiene la cadencia, baje un número de D o un nivel de R. Confirme con el botón «Mando» cuál es su D1. Deje la pantalla encendida.</p>
+  <style>
+  .ruta{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .ruta h2{margin:0 0 2px}
+  .ruta .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .ruta .fig{position:relative;min-height:250px;margin-top:8px;border-radius:12px;overflow:hidden}
+  .rs{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+  .rs div{font-size:13px;color:var(--mut)}.rs b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+  </style>
+  <div class="ruta" id="ruta">
+    <h2>Datos de la ruta virtual</h2>
+    <p class="hint" style="margin:0">Simulación aproximada: cada nivel R se toma como una pendiente (R1 plano, R2 1 %, R3 2,5 %, R4 5 %, R5 7 %, R6 10 %). No es una equivalencia exacta del rodillo.</p>
+    <div class="rs" id="rs"></div>
+  </div>
+</section>
+
+<style>
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.list li{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:10px 12px 10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li span:first-child{align-self:stretch}
+.list li.cur{background:light-dark(#eef6df,#22301f)}
+.list li.past{opacity:.5}
+.list .r{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.list small{color:var(--mut);display:block;font-size:13px}
+</style>
+<section class="band">
+  <h2 id="lt">Bloques de la sesión</h2>
+  <ul class="list" id="list"></ul>
+</section>
+
+<style>
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+input,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%}
+form .full{grid-column:1/-1}
+form button{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.hist{margin-top:14px;display:grid;gap:8px}
+.hist div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.hist b{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.hist .x{float:right;min-height:36px;padding:0 10px;font-size:13px}
+.ok{color:var(--acc);font-weight:600;min-height:1.5em;margin:8px 0 0}
+</style>
+<section class="band">
+  <h2>Registro de la sesión</h2>
+  <form id="frm">
+    <label>FC media (lpm)<input id="fMed" inputmode="numeric" type="number" min="40" max="220"></label>
+    <label>FC máxima (lpm)<input id="fMax" inputmode="numeric" type="number" min="40" max="230"></label>
+    <label>Cadencia media (rpm)<input id="fCad" inputmode="numeric" type="number" min="30" max="140"></label>
+    <label>Esfuerzo 1–10<input id="fRpe" inputmode="numeric" type="number" min="1" max="10"></label>
+    <label class="full">Nota (rodilla, sueño, calor…)<textarea id="fNota" rows="2"></textarea></label>
+    <button class="full" type="submit">Guardar registro</button>
+  </form>
+  <p class="ok" id="ok"></p>
+  <div class="hist" id="hist"></div>
+  <p class="hint">El registro se guarda solo en este teléfono y en este navegador.</p>
+</section>
+
+<script>
+{
+const now=new Date();const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const T={cal:['Calentamiento','var(--cal)'],base:['Base aeróbica','var(--base)'],sub:['Subida sostenida','var(--sub)'],tor:['Torque / rampa','var(--tor)'],acel:['Aceleración','var(--acel)'],rec:['Recuperación','var(--rec)'],enf:['Enfriamiento','var(--enf)']};
+const G=(t,r,c)=>t==='enf'?[2,2]:(t==='cal'||t==='rec'||t==='acel')?[2,3]:t==='base'?[2,4]:t==='sub'?(c.startsWith('75')?[3,2]:[3,3]):t==='tor'?(r==='6'?[3,3]:[3,4]):[2,4];
+const B=(s,r,c,t)=>{const[p,g]=G(t,String(r),c);return{s,r:String(r),c,t,p,g}};
+const PT=[24,34,42],CT=[28,24,22,20,18,16,14],rat=x=>PT[x.p-1]/CT[x.g-1],same=(a,b)=>a.p===b.p&&a.g===b.g;
+let inv=false;try{inv=localStorage.getItem('mtbInv')==='1'}catch(e){}
+const D=x=>inv?8-x.g:x.g;
+const W=[B(300,1,'85','cal'),B(300,2,'85–90','cal')];
+const C=[B(300,1,'85','enf')];
+const rep=(n,work,rest)=>{const o=[];for(let i=0;i<n;i++){o.push(work);if(i<n-1)o.push(rest)}return o};
+const base30=[...W,B(1800,3,'80–90','base'),...C];
+const P=[
+ {d:today,n:'Prueba rápida (2 min)',test:true,b:[B(20,1,'85','cal'),B(40,4,'65–75','sub'),B(20,2,'85','rec'),B(15,6,'55–65','tor'),B(15,1,'85','enf')]},
+ {d:'2026-12-07',n:'Base continua',b:base30},
+ {d:'2026-12-08',n:'Subida 3 × 6 min',b:[...W,...rep(3,B(360,4,'65–75','sub'),B(180,2,'85','rec')),B(360,2,'85','base'),...C]},
+ {d:'2026-12-09',n:'Suave',b:[B(300,1,'85','cal'),B(2100,2,'85–90','base'),...C]},
+ {d:'2026-12-10',n:'Torque 6 × 2 min',b:[...W,...rep(6,B(120,5,'60–70','tor'),B(120,2,'85','rec')),B(480,2,'85','base'),...C]},
+ {d:'2026-12-11',n:'Base continua',b:base30},
+ {d:'2026-12-12',n:'Subida 3 × 8 min',b:[...W,...rep(3,B(480,'4–5','65–75','sub'),B(180,2,'85','rec')),...C]},
+ {d:'2026-12-13',n:'Descanso',b:[]},
+ {d:'2026-12-14',n:'Tipo Tablazo 3 × 10 min',b:[B(120,1,'85','cal'),B(240,2,'85–90','cal'),...rep(3,B(600,'4–5','65–75','sub'),B(180,2,'85','rec')),B(180,1,'85','enf')]},
+ {d:'2026-12-15',n:'Base + 4 aceleraciones',b:[...W,B(300,3,'85','base'),...[0,1,2,3].flatMap(()=>[B(20,2,'95–100','acel'),B(220,2,'85','base')]),B(540,3,'85','base'),...C]},
+ {d:'2026-12-16',n:'Tipo Chorros / La Capilla 5 × 3 min',b:[...W,...rep(5,B(180,6,'55–65','tor'),B(180,2,'85','rec')),B(180,2,'85','rec'),...C]},
+ {d:'2026-12-17',n:'Muy suave (opcional)',b:[B(300,1,'85','cal'),B(1200,2,'85','base'),...C]},
+ {d:'2026-12-18',n:'Subida 2 × 8 min',b:[...W,B(480,4,'70','sub'),B(240,2,'85','rec'),B(480,4,'70','sub'),B(600,2,'85','base'),...C]},
+ {d:'2026-12-19',n:'Activación',b:[B(180,1,'85','cal'),B(300,2,'85–90','cal'),...rep(3,B(60,4,'75–80','sub'),B(120,2,'85','rec')),B(600,2,'85','base'),...C]},
+ {d:'2026-12-20',n:'Salida MTB',b:[],ride:true}
+];
+const $=id=>document.getElementById(id);
+const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+let si=P.findIndex(p=>p.d===today&&!p.test);if(si<0)si=0;
+const SN={cad:0,hr:0,cadDev:null,hrDev:null,lc:null,lcTs:0,hrTs:0},ST={hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,lastWarn:0};
+const cadOn=()=>!!SN.cadDev,hrOn=()=>!!SN.hrDev;
+const rng=c=>{const m=c.split('–').map(Number);return m.length>1?[m[0],m[1]]:[m[0]-5,m[0]+5]};
+const cadCls=x=>{const[a,b]=rng(x.c);return SN.cad<a?'lo':SN.cad>b+5?'hi':'ok2'};
+const sst=t=>{$('sst').textContent=t};
+async function conectar(tipo){
+ if(!navigator.bluetooth){sst('Este navegador no permite Bluetooth. Abra la página publicada en su dirección propia con Chrome en Android.');return}
+ const svc=tipo==='cad'?'cycling_speed_and_cadence':'heart_rate',chr=tipo==='cad'?'csc_measurement':'heart_rate_measurement';
+ try{
+  sst('Buscando sensor…');
+  const dev=await navigator.bluetooth.requestDevice({filters:[{services:[svc]}]});
+  const srv=await dev.gatt.connect();const c=await (await srv.getPrimaryService(svc)).getCharacteristic(chr);
+  await c.startNotifications();
+  c.addEventListener('characteristicvaluechanged',e=>tipo==='cad'?onCad(e.target.value):onHr(e.target.value));
+  dev.addEventListener('gattserverdisconnected',()=>{if(tipo==='cad'){SN.cadDev=null;SN.cad=0}else{SN.hrDev=null;SN.hr=0}sst(`Se desconectó ${dev.name||'el sensor'}.`);botones();render()});
+  if(tipo==='cad')SN.cadDev=dev;else SN.hrDev=dev;
+  sst(`Conectado: ${dev.name||'sensor'}.`);botones();render();
+ }catch(e){sst(/cancel|chosen/i.test(e.message)?'No se eligió ningún sensor.':'No se pudo conectar: '+e.message+'. Cierre CoospoRide u otras apps que usen el sensor y pruebe otra vez.')}
+}
+function onCad(v){const f=v.getUint8(0);let o=1;if(f&1)o+=6;if(!(f&2))return;const rv=v.getUint16(o,true),tm=v.getUint16(o+2,true),now=Date.now();
+ if(SN.lc){const dr=(rv-SN.lc.rv+65536)%65536,dt=((tm-SN.lc.tm+65536)%65536)/1024;if(dr>0&&dt>0){SN.cad=Math.round(dr/dt*60);SN.lcTs=now;SN.lc={rv,tm}}else if(now-SN.lcTs>3000)SN.cad=0}else{SN.lc={rv,tm};SN.lcTs=now}}
+setInterval(()=>{if(!run&&(cadOn()||hrOn()))render()},1000);
+function onHr(v){const f=v.getUint8(0);SN.hr=f&1?v.getUint16(1,true):v.getUint8(1);SN.hrTs=Date.now()}
+function botones(){$('bCad').textContent=cadOn()?'📡 Cadencia ✓':'📡 Conectar cadencia';$('bHr').textContent=hrOn()?'❤ FC ✓':'❤ Conectar FC'}
+function sensTick(x){
+ if(cadOn()&&Date.now()-SN.lcTs>3000)SN.cad=0;
+ if(hrOn()&&SN.hr>0){ST.hrS+=SN.hr;ST.hrN++;ST.hrM=Math.max(ST.hrM,SN.hr)}
+ if(cadOn()&&SN.cad>0){ST.cS+=SN.cad;ST.cN++}
+ if(!cadOn())return;const[a,b]=rng(x.c);
+ ST.low=SN.cad<a?ST.low+1:0;ST.high=SN.cad>b+5?ST.high+1:0;
+ const now=Date.now();if(now-ST.lastWarn<30000)return;
+ if(ST.low>=10){ST.lastWarn=now;ST.low=0;speak(SN.cad===0?'No detecto cadencia':`Suba la cadencia. Objetivo ${rTxt(x.c)}`)}
+ else if(ST.high>=10){ST.lastWarn=now;ST.high=0;speak(`Baje la cadencia. Objetivo ${rTxt(x.c)}`)}
+}
+let lastKm=0,bi=0,rem=0,endAt=0,run=false,voz=true,timer=null,lock=null,said={},done=false;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
+const dTxt=s=>s>=60?(s%60?`${Math.floor(s/60)} minutos y ${s%60} segundos`:`${s/60} minuto${s===60?'':'s'}`):`${s} segundos`;
+const rTxt=r=>r.replace('–',' a ');
+const ses=()=>P[si];
+const tot=()=>ses().b.reduce((a,x)=>a+x.s,0);
+
+function days(){
+ $('days').innerHTML=P.map((p,i)=>{const d=pd(p.d);return `<button class="${i===si?'on':''} ${p.d===today?'hoy':''}" data-i="${i}">${p.test?'<small>Prueba</small><b>▶</b><small>2 min</small>':`<small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${p.ride?'Salida':p.b.length?Math.round(p.b.reduce((a,x)=>a+x.s,0)/60)+' min':'Desc.'}</small>`}</button>`}).join('');
+ const on=$('days').querySelector('.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});
+}
+function bloqueNo(i){const b=ses().b;let w=0,n=0;b.forEach((x,j)=>{if(x.t==='sub'||x.t==='tor'){n++;if(j<=i)w=n}});return [w,n]}
+function render(){
+ const p=ses(),b=p.b,d=pd(p.d);
+ $('ttl').textContent=p.test?p.n:`${DN[d.getDay()]} ${d.getDate()} dic · ${p.n}`;
+ if(!b.length){
+  $('headA').innerHTML='';$('mapa').style.display='none';
+  $('head').innerHTML=`<div class="rest"><div class="num">${p.ride?'Salida MTB':'Descanso'}</div><p>${p.ride?'Sin rodillo hoy. Empiece suave, guarde energía para las subidas finales y cuide la tracción en suelto.':'Hoy no hay rodillo. Caminar o estirar está bien.'}</p></div>`;
+  $('ctl').style.display='none';$('list').innerHTML='';$('ruta').style.display='none';$('lt').textContent='Sin bloques hoy';return;
+ }
+ $('ctl').style.display='';$('lt').textContent=`Bloques de la sesión · ${Math.round(tot()/60)} min`;
+ const x=b[bi],nx=b[bi+1],[w,n]=bloqueNo(bi),isW=x.t==='sub'||x.t==='tor';
+ const ps=pos();
+ const pv=b[bi-1],dir=(a,b2)=>rat(b2)>rat(a)?'▲ más duro':'▼ más suave';let ban='',fp=false,fg=false;
+ const cw=(a,b2)=>[a.p!==b2.p?`PLATO I${b2.p}`:'',a.g!==b2.g?`PIÑÓN D${D(b2)}`:''].filter(Boolean).join(' + ');
+ if(!done&&nx&&run&&rem<=10&&!same(x,nx)){ban=`<div class="chg pre">En ${Math.max(1,Math.ceil(rem))} s cambie: ${cw(x,nx)} ${dir(x,nx)}</div>`;fp=x.p!==nx.p;fg=x.g!==nx.g}
+ else if(!done&&pv&&!same(pv,x)&&(x.s-rem)<8){ban=`<div class="chg">¡Cambie ya! ${cw(pv,x)} ${dir(pv,x)}</div>`;fp=pv.p!==x.p;fg=pv.g!==x.g}
+ else if(!done&&!pv&&!run&&rem===x.s)ban=`<div class="chg">Antes de iniciar: plato I${x.p} y piñón D${D(x)}</div>`;
+ const el=b.slice(0,bi).reduce((a,y)=>a+y.s,0)+(x.s-rem);
+ $('headA').innerHTML=`<div class="lbl"><span class="tag" style="background:${T[x.t][1]}">${T[x.t][0]}${isW?` ${w}/${n}`:''}</span><span>Bloque ${bi+1} de ${b.length}</span></div>
+  <div class="clock num" id="clk">${done?'¡Listo!':fmt(rem)}</div>`;
+ $('head').innerHTML=`
+  <div class="grid gear"><div class="cell${fp?' hl':''}"><small>Plato (izquierdo)</small><span class="num">I${x.p}</span><em>${PT[x.p-1]}T</em></div><div class="cell${fg?' hl':''}"><small>Piñón (derecho)</small><span class="num" id="dV">D${D(x)}</span><em>${inv?'D1 = pequeño':'D1 = grande'}</em></div></div>${ban}
+  <div class="grid"><div class="cell"><small>Velocidad</small><span class="num">${ps.v?ps.v.toFixed(1):'0.0'}</span><em>km/h simulados</em></div><div class="cell"><small>Recorrido</small><span class="num">${ps.mk.toFixed(2)}</span><em>km · +${Math.round(ps.mh)} m</em></div></div>
+  <div class="grid"><div class="cell"><small>Resistencia</small><span class="num" id="rV">R${x.r}</span></div>${cadOn()?`<div class="cell"><small>Cadencia real</small><span class="num ${cadCls(x)}">${SN.cad}</span><em>objetivo ${x.c} rpm</em></div>`:`<div class="cell"><small>Cadencia</small><span class="num">${x.c}</span><em>rpm</em></div>`}</div>
+  ${hrOn()?`<div class="grid sen"><div class="cell"><small>❤ FC ahora</small><span class="num">${SN.hr||'–'}</span><em>lpm</em></div><div class="cell"><small>FC media · máx</small><span class="num" style="font-size:clamp(30px,8vw,44px)">${ST.hrN?Math.round(ST.hrS/ST.hrN):'–'} · ${ST.hrM||'–'}</span><em>en esta sesión</em></div></div>`:''}
+  <div class="next">${nx?`Sigue: <b>${T[nx.t][0]} · R${nx.r} · I${nx.p} D${D(nx)} · ${nx.c} rpm</b> · ${fmt(nx.s)}`:'Último bloque'}</div>
+  <div class="bar">${b.map((y,j)=>`<i class="${j<bi?'done':''}" style="width:${y.s/tot()*100}%;background:${T[y.t][1]}"></i>`).join('')}<em style="left:${el/tot()*100}%"></em></div>
+  <div class="tot"><span>Llevamos ${fmt(el)}</span><span>Faltan ${fmt(tot()-el)}</span></div>`;
+ $('bGo').textContent=done?'↺ Otra vez':run?'❚❚ Pausa':(bi||rem<x.s)?'▶ Seguir':'▶ Iniciar';
+ drawProf();
+ $('list').innerHTML=b.map((y,j)=>`<li class="${j===bi?'cur':j<bi?'past':''}"><span style="background:${T[y.t][1]}"></span><div>${T[y.t][0]}<small>${fmt(y.s)} · ${y.c} rpm</small></div><span class="r">R${y.r} · I${y.p} D${D(y)}</span></li>`).join('');
+}
+const GR={'1':0,'2':1,'3':2.5,'4':5,'4–5':6,'5':7,'6':10};
+function perfil(b){let km=0,h=0;const p=[{km:0,h:0}];b.forEach(x=>{const g=GR[x.r]??2,v=x.t==='acel'?22:Math.max(5,16-1.1*g),d=v*x.s/3600;km+=d;h+=d*10*g;p.push({km,h,g,v})});return p}
+function pos(){const b=ses().b;if(!b.length)return{mk:0,mh:0,v:0};const p=perfil(b),x=b[bi],f=done?1:Math.min(1,Math.max(0,(x.s-rem)/x.s)),a=p[bi],c=p[bi+1];return{p,mk:a.km+(c.km-a.km)*f,mh:a.h+(c.h-a.h)*f,v:(done||!run&&!bi&&rem===x.s)?0:c.v}}
+const rnd=sd=>()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function drawProf(){
+ const sv=$('prof'),b=ses().b;if(!sv)return;if(!b.length){$('ruta').style.display='none';$('mapa').style.display='none';return}$('ruta').style.display='';$('mapa').style.display='';
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+ const P0=pos(),p=P0.p,KM=p[p.length-1].km,HM=Math.max(30,p[p.length-1].h),L=6,Rr=6,T0=H*.38,B0=H-26;
+ const X=k=>L+k/KM*(W-L-Rr),Y=h=>B0-h/HM*(B0-T0),r=rnd(si*97+13);
+ const ridge=(base,amp,n,fill)=>{let d=`M0,${H}`;for(let i=0;i<=n;i++){const xx=i/n*W,yy=base-amp*(.25+.75*r());d+=`L${xx.toFixed(1)},${yy.toFixed(1)}`;if(i<n){const mx=(i+.5)/n*W;d+=`L${mx.toFixed(1)},${(base-amp*(.05+.3*r())).toFixed(1)}`}}return `<path d="${d}L${W},${H}Z" fill="${fill}"/>`};
+ let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8ef"/><stop offset="1" stop-color="#e3f1f7"/></linearGradient><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7d39"/><stop offset="1" stop-color="#2c4a24"/></linearGradient></defs>`;
+ o+=`<rect width="${W}" height="${H}" fill="url(#sky)"/><circle cx="${W*.82}" cy="${H*.2}" r="16" fill="#fff6c9"/>`;
+ o+=ridge(H*.42,H*.3,Math.max(5,Math.round(W/90)),'#9bb4c7');
+ o+=`<path d="M${W*.15},${H*.25}l14,14h-28z M${W*.55},${H*.2}l12,12h-24z" fill="#fff" opacity=".0"/>`;
+ o+=ridge(H*.58,H*.28,Math.max(6,Math.round(W/70)),'#6f927d');
+ const top=p.map(q=>`${X(q.km).toFixed(1)},${Y(q.h).toFixed(1)}`).join(' L');
+ o+=`<path d="M${L},${H} L${top} L${W-Rr},${H}Z" fill="url(#gnd)"/>`;
+ for(let i=0;i<Math.round(W/28);i++){const k=r()*KM,j=p.findIndex(q=>q.km>=k),a=p[Math.max(0,j-1)],c=p[j]||a,hh=a.h+(c.h-a.h)*((k-a.km)/((c.km-a.km)||1)),tx=X(k),ty=Y(hh)+14+r()*(B0-Y(hh)-6),sz=7+r()*7;if(ty<H-4)o+=`<path d="M${tx.toFixed(1)},${(ty-sz*1.8).toFixed(1)}l${sz*.6},${sz*1.8}h${-sz*1.2}z" fill="#1f3a1c"/>`}
+ b.forEach((x,i)=>{const a=p[i],c=p[i+1];o+=`<line x1="${X(a.km)}" y1="${Y(a.h)}" x2="${X(c.km)}" y2="${Y(c.h)}" stroke="${T[x.t][1]}" stroke-width="${i<bi||done?6:4}" stroke-linecap="round" opacity="${i<bi||done?1:.75}"/>`});
+ o+=`<path d="M${L},${Y(0)} L${top}" fill="none" stroke="#f3e6c8" stroke-width="1.2" stroke-dasharray="3 5"/>`;
+ const cx=X(P0.mk),cy=Y(P0.mh);
+ o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-26}" stroke="#0d130f" stroke-width="2"/><rect x="${cx}" y="${cy-26}" width="16" height="10" fill="#ffd23f"/><circle cx="${cx}" cy="${cy}" r="7" fill="#ffd23f" stroke="#0d130f" stroke-width="2"/>`;
+ o+=`<rect x="0" y="${H-20}" width="${W}" height="20" fill="#0d130f" opacity=".55"/><text x="${L}" y="${H-6}" font-size="13" fill="#fff">0 km</text><text x="${W/2}" y="${H-6}" font-size="13" text-anchor="middle" fill="#fff">+${Math.round(HM)} m de desnivel</text><text x="${W-Rr}" y="${H-6}" font-size="13" text-anchor="end" fill="#fff">${KM.toFixed(1)} km</text>`;
+ sv.innerHTML=o;
+ const gm=Math.max(...b.map(y=>GR[y.r]??0));
+ $('rs').innerHTML=`<div><b>${KM.toFixed(1)} km</b>distancia total</div><div><b>+${Math.round(HM)} m</b>desnivel</div><div><b>${gm} %</b>pendiente máx.</div><div><b>${P0.mk.toFixed(1)} km · +${Math.round(P0.mh)} m</b>usted va aquí</div>`;
+}
+const roP=new ResizeObserver(()=>drawProf());roP.observe($('prof'));
+function speak(t){if(!voz||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function beep(f=880,d=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function vc(a,b2){const o=[];if(a.p!==b2.p)o.push(`plato ${b2.p}`);if(a.g!==b2.g)o.push(`piñón ${D(b2)}`);return o.join(' y ')}
+function gTxt(){const b=ses().b,x=b[bi],p=b[bi-1];if(!p)return `Plato ${x.p}, piñón ${D(x)}.`;if(same(p,x))return `Mantenga plato ${x.p} y piñón ${D(x)}.`;return `Cambie a ${vc(p,x)}, ${rat(x)>rat(p)?'más duro':'más suave'}.`}
+function announce(){const x=ses().b[bi];const[w,n]=bloqueNo(bi);const isW=x.t==='sub'||x.t==='tor';speak(`${gTxt()} ${T[x.t][0]}${isW?`, ${w} de ${n}`:''}. Resistencia ${rTxt(x.r)}. ${rTxt(x.c)} r p m. ${dTxt(x.s)}.`)}
+function load(i){si=i;Object.assign(ST,{hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0});lastKm=0;bi=0;done=false;stop();rem=ses().b[0]?.s||0;said={};days();render()}
+function goTo(j,talk=true){const b=ses().b;if(j<0)j=0;if(j>=b.length){finish();return}bi=j;rem=b[j].s;said={};if(run)endAt=Date.now()+rem*1000;if(talk&&run){beep(1320,.25);announce()}render()}
+function finish(){stop();done=true;if(ST.hrN){$('fMed').value=Math.round(ST.hrS/ST.hrN);$('fMax').value=ST.hrM}if(ST.cN)$('fCad').value=Math.round(ST.cS/ST.cN);bi=ses().b.length-1;rem=0;beep(660,.4);speak('Sesión terminada. Buen trabajo. Anote su frecuencia cardíaca y el esfuerzo.');render()}
+async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function start(){if(done){load(si)}run=true;endAt=Date.now()+rem*1000;wake();if(bi===0&&rem===ses().b[0].s)speak(`Comenzamos. ${ses().n}.`);announce();timer=setInterval(tick,250);render()}
+function stop(){run=false;clearInterval(timer);timer=null;try{lock&&lock.release()}catch(e){}lock=null}
+function tick(){
+ rem=(endAt-Date.now())/1000;const b=ses().b,x=b[bi],nx=b[bi+1],s=Math.ceil(rem);
+ const isW=x.t==='sub'||x.t==='tor';
+ if(isW&&x.s>=240&&s===60&&!said.m){said.m=1;speak('Queda un minuto')}
+ if(isW&&x.s>=360&&s===Math.round(x.s/2)&&!said.h){said.h=1;speak('Mitad del bloque')}
+ if(nx&&x.s>=30&&s===10&&!said.t){said.t=1;speak(!same(x,nx)?`En diez segundos cambie a ${vc(x,nx)}, ${rat(nx)>rat(x)?'más duro':'más suave'}. Resistencia ${rTxt(nx.r)}`:`En diez segundos: ${T[nx.t][0]}, resistencia ${rTxt(nx.r)}, mismos cambios`)}
+ if(s<=3&&s>=1&&!said['b'+s]){said['b'+s]=1;beep()}
+ if(rem<=0){const over=-rem;if(!nx){finish();return}bi++;rem=b[bi].s-over;endAt=Date.now()+rem*1000;said={};beep(1320,.25);announce();render();return}
+ if(s!==tick.ls){tick.ls=s;sensTick(x)}
+ const P1=pos(),kk=Math.floor(P1.mk);if(kk>lastKm){lastKm=kk;speak(`Kilómetro ${kk}. Velocidad ${Math.round(P1.v)}. Desnivel ${Math.round(P1.mh)} metros.`)}
+ const c=$('clk');c?c.textContent=fmt(rem):0;
+ if(s!==tick.l){tick.l=s;render()}
+}
+$('bGo').onclick=()=>{if(!ses().b.length)return;if('speechSynthesis' in window)speechSynthesis.getVoices();beep(1,.01);run?(stop(),speechSynthesis&&speechSynthesis.cancel(),render()):start()};
+$('bNext').onclick=()=>goTo(bi+1);
+$('bPrev').onclick=()=>goTo(bi-1);
+$('bReset').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}load(si)};
+$('bVoz').onclick=()=>{voz=!voz;$('bVoz').textContent=voz?'🔊 Voz: sí':'🔇 Voz: no';$('bVoz').classList.toggle('off',!voz);if(!voz)try{speechSynthesis.cancel()}catch(e){}};
+const invTxt=()=>{$('bInv').textContent=inv?'⚙ Mando: D1 = piñón pequeño':'⚙ Mando: D1 = piñón grande'};invTxt();
+$('bInv').onclick=()=>{inv=!inv;try{localStorage.setItem('mtbInv',inv?'1':'0')}catch(e){}invTxt();render()};
+$('bCad').onclick=()=>conectar('cad');$('bHr').onclick=()=>conectar('hr');
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(run&&!window.__ok){}load(+b.dataset.i)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake()});
+
+const K='mtbRodilloLog';
+const getL=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}};
+const setL=l=>{try{localStorage.setItem(K,JSON.stringify(l));return true}catch(e){return false}};
+function hist(){
+ const l=getL();const h=$('hist');h.textContent='';
+ l.slice().reverse().forEach((r,ri)=>{const i=l.length-1-ri;const d=document.createElement('div');
+  const x=document.createElement('button');x.className='x';x.textContent='Borrar';x.onclick=()=>{const L=getL();L.splice(i,1);setL(L);hist()};
+  const t=document.createElement('b');t.textContent=`${r.fecha} · ${r.sesion}`;
+  const p=document.createElement('div');p.style.border='0';p.style.padding='2px 0 0';
+  p.textContent=`FC ${r.med||'–'} / ${r.max||'–'} lpm · ${r.cad||'–'} rpm · Esfuerzo ${r.rpe||'–'}/10${r.nota?' · '+r.nota:''}`;
+  d.append(x,t,p);h.append(d)});
+}
+$('frm').onsubmit=e=>{e.preventDefault();const p=ses();const d=pd(p.d);
+ const r={fecha:`${DN[d.getDay()]} ${d.getDate()} dic`,sesion:p.n,med:$('fMed').value,max:$('fMax').value,cad:$('fCad').value,rpe:$('fRpe').value,nota:$('fNota').value.trim(),hora:new Date().toLocaleString('es-CO')};
+ const L=getL();L.push(r);$('ok').textContent=setL(L)?'Guardado.':'No se pudo guardar en este navegador; copie los datos a mano.';
+ e.target.reset();hist()};
+load(si);hist();
+}
+</script>
+</body>
+</html>
