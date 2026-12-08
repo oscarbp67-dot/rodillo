@@ -43,8 +43,15 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .tabs{display:flex;gap:8px;padding-bottom:0}
 .tabs button{flex:1;font-size:17px}
 .tabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
-body.planmode .band:not(.tabs):not(#vPlan){display:none}
-#vPlan{display:none}body.planmode #vPlan{display:block}
+body.planmode .band:not(.tabs):not(#vPlan),body.confmode .band:not(.tabs):not(#vConf){display:none}
+#vPlan,#vConf{display:none}body.planmode #vPlan,body.confmode #vConf{display:block}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";font-size:20px;color:var(--mut)}
+details.fold[open]>summary::after{content:"▴"}
+details.fold>summary h2{margin:0!important}
+details.fold[open]{padding-bottom:12px}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .mh h2{margin:0;font:700 28px/1.05 "Barlow Condensed",sans-serif}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -57,13 +64,34 @@ body.planmode .band:not(.tabs):not(#vPlan){display:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:10px}.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--k)}
 .rg{margin:14px 0 0;padding-left:20px;font-size:15px}
 </style>
-<nav class="band tabs"><button id="tT" class="on">🚵 Entrenar</button><button id="tP">📅 Plan mensual</button></nav>
+<nav class="band tabs"><button id="tT" class="on">🚵 Entrenar</button><button id="tP">📅 Plan</button><button id="tC">⚙ Config.</button></nav>
 <section class="band" id="vPlan">
   <div class="mh"><button id="mPrev" aria-label="Mes anterior">◀</button><h2 id="mT"></h2><button id="mNext" aria-label="Mes siguiente">▶</button></div>
   <div class="cal" id="cal"></div>
   <div class="leg"><span style="--k:#e8a15c">Fuerte</span><span style="--k:#e07a7a">Fondo largo</span><span style="--k:#8fbf6d">Suave</span><span style="--k:#e8cf4f">Salida MTB</span><span style="--k:#bbb">Descanso</span></div>
   <p class="hint">Toque un día para abrir esa sesión. Los muros de Canicas y km 46 (R6) quedan para después de la prueba de esfuerzo.</p>
   <ul class="rg"><li>Máximo 3 días fuertes por semana, nunca dos seguidos.</li><li>Si amanece con las piernas pesadas, cambie el puerto por una base suave.</li><li>La semana del 11 de enero es de descarga: todo en versión corta.</li></ul>
+</section>
+<section class="band" id="vConf">
+  <h2 style="margin:0 0 6px;font:700 28px/1.05 'Barlow Condensed',sans-serif">⚙ Configuración</h2>
+  <div class="opts">
+    <button id="bVoz">🔊 Voz: sí</button>
+    <button id="bReset">↺ Reiniciar</button>
+    <button id="bInv"></button>
+  </div>
+  <div class="opts">
+    <button id="bCad">📡 Conectar cadencia</button>
+    <button id="bSpd">🛞 Conectar velocidad</button>
+    <button id="bHr">❤ Conectar FC</button>
+  </div>
+  <div class="opts">
+    <button id="bFoto">📷 Foto en la bandera</button>
+    <input type="file" id="fFoto" accept="image/*" hidden>
+  </div>
+  <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:8px">Rueda:
+    <select id="wSel" style="min-height:40px;border-radius:10px;padding:4px 8px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)"><option value="2.07">26″ MTB</option><option value="2.15">27,5″ MTB</option><option value="2.29">29″ MTB</option><option value="2.10">700c ruta</option></select></label>
+  <p class="hint" id="sst" style="margin-top:6px"></p>
+  <p class="hint">I = plato (mando izquierdo): I2 = 34T, I3 = 42T. D = piñón (mando derecho). En subidas y torque se usa el plato grande I3 con piñón medio: es el mismo esfuerzo que I2 con piñón pequeño, pero la cadena trabaja más recta. Si no sostiene la cadencia, baje un número de D o un nivel de R. Confirme con el botón «Mando» cuál es su D1. Deje la pantalla encendida.</p>
 </section>
 <header class="band">
   <p style="margin:0 0 2px;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;color:var(--acc)">🚵 MTB BALCERO</p>
@@ -120,22 +148,10 @@ body.planmode .band:not(.tabs):not(#vPlan){display:none}
     <button id="bGo" class="go">▶ Iniciar</button>
     <button id="bNext" aria-label="Bloque siguiente">Saltar ▶</button>
   </div>
-  <div class="opts">
-    <button id="bVoz">🔊 Voz: sí</button>
-    <button id="bReset">↺ Reiniciar</button>
-    <button id="bInv"></button>
-  </div>
-  <div class="opts">
-    <button id="bCad">📡 Conectar cadencia</button>
-    <button id="bSpd">🛞 Conectar velocidad</button>
-    <button id="bHr">❤ Conectar FC</button>
-    <button id="bFoto">📷 Foto en la bandera</button>
-    <input type="file" id="fFoto" accept="image/*" hidden>
-  </div>
-  <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:8px">Rueda:
-    <select id="wSel" style="min-height:40px;border-radius:10px;padding:4px 8px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)"><option value="2.07">26″ MTB</option><option value="2.15">27,5″ MTB</option><option value="2.29">29″ MTB</option><option value="2.10">700c ruta</option></select></label>
-  <p class="hint" id="sst" style="margin-top:6px"></p>
-  <p class="hint">I = plato (mando izquierdo): I2 = 34T, I3 = 42T. D = piñón (mando derecho). En subidas y torque se usa el plato grande I3 con piñón medio: es el mismo esfuerzo que I2 con piñón pequeño, pero la cadena trabaja más recta. Si no sostiene la cadencia, baje un número de D o un nivel de R. Confirme con el botón «Mando» cuál es su D1. Deje la pantalla encendida.</p>
+  <form id="hrF" style="display:flex;gap:8px;align-items:end;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px">
+    <label style="flex:1;font-size:14px;color:var(--mut);display:grid;gap:4px">❤ FC del reloj (lpm)<input id="hrIn" type="number" inputmode="numeric" min="40" max="230" placeholder="Ej. 145" style="min-height:48px;font-size:22px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%"></label>
+    <button type="submit" style="background:var(--acc);color:var(--accInk);border-color:var(--acc)">Anotar</button>
+  </form>
   <style>
   .ruta{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
   .ruta h2{margin:0 0 2px}
@@ -163,8 +179,8 @@ h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
 .list small{color:var(--mut);display:block;font-size:13px}
 </style>
 <section class="band">
-  <h2 id="lt">Bloques de la sesión</h2>
-  <ul class="list" id="list"></ul>
+  <details class="fold"><summary><h2 id="lt">Bloques de la sesión</h2></summary>
+  <ul class="list" id="list"></ul></details>
 </section>
 
 <style>
@@ -180,7 +196,7 @@ form button{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .ok{color:var(--acc);font-weight:600;min-height:1.5em;margin:8px 0 0}
 </style>
 <section class="band">
-  <h2>Registro de la sesión</h2>
+  <details class="fold" id="regD"><summary><h2>Registro de la sesión</h2></summary>
   <form id="frm">
     <label>FC media (lpm)<input id="fMed" inputmode="numeric" type="number" min="40" max="220"></label>
     <label>FC máxima (lpm)<input id="fMax" inputmode="numeric" type="number" min="40" max="230"></label>
@@ -192,6 +208,7 @@ form button{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
   <p class="ok" id="ok"></p>
   <div class="hist" id="hist"></div>
   <p class="hint">El registro se guarda solo en este teléfono y en este navegador.</p>
+  </details>
 </section>
 
 <script>
@@ -320,7 +337,8 @@ function drawCal(){const y=calM.getFullYear(),m=calM.getMonth();$('mT').textCont
  for(let d=1;d<=nd;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,v=CAL[ds],[c,t]=calCell(v),go=v&&calIdx(v)>=0;
   h+=`<div class="c ${c} ${go?'go':''} ${ds===today?'hoy':''}" data-d="${ds}"><b>${d}</b>${t}</div>`}
  $('cal').innerHTML=h}
-function tab(pl){document.body.classList.toggle('planmode',pl);$('tP').classList.toggle('on',pl);$('tT').classList.toggle('on',!pl);if(pl)drawCal();window.scrollTo(0,0)}
+function tab(v){v=v===true?'plan':v===false?'train':v;document.body.classList.toggle('planmode',v==='plan');document.body.classList.toggle('confmode',v==='conf');$('tP').classList.toggle('on',v==='plan');$('tC').classList.toggle('on',v==='conf');$('tT').classList.toggle('on',v==='train');if(v==='plan')drawCal();window.scrollTo(0,0)}
+const MH={n:0,s:0,m:0,last:0,ts:0};
 let curDur=45;let FOTO='';try{FOTO=localStorage.getItem('mtbFoto')||''}catch(e){}
 let lastKm=0,bi=0,rem=0,endAt=0,run=false,voz=true,timer=null,lock=null,said={},done=false;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
@@ -360,7 +378,7 @@ function render(){
   <div class="grid gear"><div class="cell${fp?' hl':''}"><small>Plato (izquierdo)</small><span class="num">I${x.p}</span><em>${PT[x.p-1]}T</em></div><div class="cell${fg?' hl':''}"><small>Piñón (derecho)</small><span class="num" id="dV">D${D(x)}</span><em>${inv?'D1 = pequeño':'D1 = grande'}</em></div></div>${ban}
   <div class="grid"><div class="cell"><small>Velocidad</small><span class="num">${spdOn()?SN.spd.toFixed(1):(ps.v?ps.v.toFixed(1):'0.0')}</span><em>km/h ${spdOn()?'reales':'simulados'}</em></div><div class="cell"><small>Recorrido${spdOn()?' real':''}</small><span class="num">${(spdOn()?ST.dist/1000:ps.mk).toFixed(2)}</span><em>km · +${Math.round(ps.mh)} m</em></div></div>
   <div class="grid"><div class="cell"><small>Resistencia</small><span class="num" id="rV">R${x.r}</span></div>${cadOn()?`<div class="cell"><small>Cadencia real</small><span class="num ${cadCls(x)}">${SN.cad}</span><em>objetivo ${x.c} rpm</em></div>`:`<div class="cell"><small>Cadencia</small><span class="num">${x.c}</span><em>rpm</em></div>`}</div>
-  ${hrOn()?`<div class="grid sen"><div class="cell"><small>❤ FC ahora</small><span class="num">${SN.hr||'–'}</span><em>lpm</em></div><div class="cell"><small>FC media · máx</small><span class="num" style="font-size:clamp(30px,8vw,44px)">${ST.hrN?Math.round(ST.hrS/ST.hrN):'–'} · ${ST.hrM||'–'}</span><em>en esta sesión</em></div></div>`:''}
+  ${hrOn()?`<div class="grid sen"><div class="cell"><small>❤ FC ahora</small><span class="num">${SN.hr||'–'}</span><em>lpm</em></div><div class="cell"><small>FC media · máx</small><span class="num" style="font-size:clamp(24px,6.8vw,40px)">${ST.hrN?Math.round(ST.hrS/ST.hrN):'–'} · ${ST.hrM||'–'}</span><em>en esta sesión</em></div></div>`:(MH.n?`<div class="grid sen"><div class="cell"><small>❤ FC anotada</small><span class="num">${MH.last}</span><em>hace ${Math.max(0,Math.round((Date.now()-MH.ts)/60000))} min</em></div><div class="cell"><small>FC media · máx</small><span class="num" style="font-size:clamp(24px,6.8vw,40px)">${Math.round(MH.s/MH.n)} · ${MH.m}</span><em>${MH.n} anotaciones</em></div></div>`:'')}
   <div class="next">${nx?`Sigue: <b>${T[nx.t][0]} · R${nx.r} · I${nx.p} D${D(nx)} · ${nx.c} rpm</b> · ${fmt(nx.s)}`:'Último bloque'}</div>
   <div class="bar">${b.map((y,j)=>`<i class="${j<bi?'done':''}" style="width:${y.s/tot()*100}%;background:${T[y.t][1]}"></i>`).join('')}<em style="left:${el/tot()*100}%"></em></div>
   <div class="tot"><span>Llevamos ${fmt(el)}</span><span>Faltan ${fmt(tot()-el)}</span></div>`;
@@ -406,9 +424,9 @@ function beep(f=880,d=.15){try{ac=ac||new (window.AudioContext||window.webkitAud
 function vc(a,b2){const o=[];if(a.p!==b2.p)o.push(`plato ${b2.p}`);if(a.g!==b2.g)o.push(`piñón ${D(b2)}`);return o.join(' y ')}
 function gTxt(){const b=ses().b,x=b[bi],p=b[bi-1];if(!p)return `Plato ${x.p}, piñón ${D(x)}.`;if(same(p,x))return `Mantenga plato ${x.p} y piñón ${D(x)}.`;return `Cambie a ${vc(p,x)}, ${rat(x)>rat(p)?'más duro':'más suave'}.`}
 function announce(){const x=ses().b[bi];const[w,n]=bloqueNo(bi);const isW=x.t==='sub'||x.t==='tor';speak(`${gTxt()} ${T[x.t][0]}${isW?`, ${w} de ${n}`:''}. Resistencia ${rTxt(x.r)}. ${rTxt(x.c)} r p m. ${dTxt(x.s)}.`)}
-function load(i,lbl){si=i;calLbl=lbl||'';Object.assign(ST,{hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,dist:0,vS:0,vN:0});lastKm=0;bi=0;done=false;stop();rem=ses().b[0]?.s||0;said={};days();render()}
+function load(i,lbl){si=i;Object.assign(MH,{n:0,s:0,m:0,last:0,ts:0});calLbl=lbl||'';Object.assign(ST,{hrS:0,hrN:0,hrM:0,cS:0,cN:0,low:0,high:0,dist:0,vS:0,vN:0});lastKm=0;bi=0;done=false;stop();rem=ses().b[0]?.s||0;said={};days();render()}
 function goTo(j,talk=true){const b=ses().b;if(j<0)j=0;if(j>=b.length){finish();return}bi=j;rem=b[j].s;said={};if(run)endAt=Date.now()+rem*1000;if(talk&&run){beep(1320,.25);announce()}render()}
-function finish(){stop();done=true;if(ST.hrN){$('fMed').value=Math.round(ST.hrS/ST.hrN);$('fMax').value=ST.hrM}if(ST.cN)$('fCad').value=Math.round(ST.cS/ST.cN);if(ST.dist>0)$('fNota').value=`Distancia ${(ST.dist/1000).toFixed(2)} km · vel. media ${ST.vN?(ST.vS/ST.vN).toFixed(1):'–'} km/h`;bi=ses().b.length-1;rem=0;beep(660,.4);speak('Sesión terminada. Buen trabajo. Anote su frecuencia cardíaca y el esfuerzo.');render()}
+function finish(){stop();done=true;try{$('regD').open=true}catch(e){}if(!ST.hrN&&MH.n){$('fMed').value=Math.round(MH.s/MH.n);$('fMax').value=MH.m}if(ST.hrN){$('fMed').value=Math.round(ST.hrS/ST.hrN);$('fMax').value=ST.hrM}if(ST.cN)$('fCad').value=Math.round(ST.cS/ST.cN);if(ST.dist>0)$('fNota').value=`Distancia ${(ST.dist/1000).toFixed(2)} km · vel. media ${ST.vN?(ST.vS/ST.vN).toFixed(1):'–'} km/h`;bi=ses().b.length-1;rem=0;beep(660,.4);speak('Sesión terminada. Buen trabajo. Anote su frecuencia cardíaca y el esfuerzo.');render()}
 async function wake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 function start(){if(done){load(si)}run=true;endAt=Date.now()+rem*1000;wake();if(bi===0&&rem===ses().b[0].s)speak(`Comenzamos. ${ses().n}.`);announce();timer=setInterval(tick,250);render()}
 function stop(){run=false;clearInterval(timer);timer=null;try{lock&&lock.release()}catch(e){}lock=null}
@@ -436,9 +454,10 @@ $('bCad').onclick=()=>conectar('cad');$('bSpd').onclick=()=>conectar('spd');
 $('wSel').value=CIRC.toFixed(2);$('wSel').onchange=e=>{CIRC=+e.target.value;try{localStorage.setItem('mtbRueda',e.target.value)}catch(x){}};$('bHr').onclick=()=>conectar('hr');
 $('bFoto').onclick=()=>$('fFoto').click();
 $('fFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);FOTO=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('mtbFoto',FOTO)}catch(x){}URL.revokeObjectURL(im.src);drawProf()};im.src=URL.createObjectURL(f)};
-$('tT').onclick=()=>tab(false);$('tP').onclick=()=>tab(true);
+$('tT').onclick=()=>tab('train');$('tP').onclick=()=>tab('plan');$('tC').onclick=()=>tab('conf');
 $('mPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);drawCal()};$('mNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);drawCal()};
 $('cal').onclick=e=>{const c=e.target.closest('.c.go');if(!c)return;const v=CAL[c.dataset.d],i=calIdx(v),t=pd(c.dataset.d);if(v[0]==='pu')curDur=v[2];load(i,`${DN[t.getDay()]} ${t.getDate()} ${MN[t.getMonth()].slice(0,3)}`);tab(false)};
+$('hrF').onsubmit=e=>{e.preventDefault();const v=+$('hrIn').value;if(!(v>=40&&v<=230))return;MH.n++;MH.s+=v;MH.m=Math.max(MH.m,v);MH.last=v;MH.ts=Date.now();$('hrIn').value='';$('hrIn').blur();render()};
 $('durs').onclick=e=>{const b=e.target.closest('button');if(!b)return;curDur=+b.dataset.d;const p=ses();if(p.pu){const j=P.findIndex(q=>q.pu&&q.n===p.n&&q.dur===curDur);if(j>=0){load(j);return}}days()};
 $('days').onclick=$('pts').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(+b.dataset.i)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake()});
